@@ -1,3 +1,10 @@
+import { AppError } from "../errors/app-error.js";
+
 export const getProjects = async () => {
-  return ["DevTinder", "Netflix"];
+  // let projects = ["DevTinder", "Netflix"];
+  let projects: string[] = [];
+  if (projects.length === 0) {
+    throw new AppError(404, "No projects found");
+  }
+  return projects;
 };
