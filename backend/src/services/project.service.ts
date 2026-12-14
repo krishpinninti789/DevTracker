@@ -10,3 +10,11 @@ export const getProjects = async () => {
 export const createProject = async (data: CreateProjectInput) => {
   return await Project.create(data);
 };
+
+export const getProjectByID = async (id: string) => {
+  const project = await Project.findById(id);
+  if (!project) {
+    throw new AppError(404, "Project not found");
+  }
+  return project;
+};

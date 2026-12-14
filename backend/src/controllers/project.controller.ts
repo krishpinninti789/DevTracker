@@ -17,6 +17,22 @@ export const getProjects = async (
   }
 };
 
+export const getProjectByID = async (
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const project = await projectService.getProjectByID(req.params.id);
+    res.status(200).json({
+      success: true,
+      data: project,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const createProject = async (
   req: Request,
   res: Response,
