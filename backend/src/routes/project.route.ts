@@ -1,8 +1,15 @@
 import { Router } from "express";
-import { getProjects } from "../controllers/project.controller.js";
+import {
+  createProject,
+  getProjects,
+} from "../controllers/project.controller.js";
+import { validate } from "../middlewares/validation.middleware.js";
+import { createProjectSchema } from "../validations/project.validation.js";
 
 const router = Router();
 
 router.get("/", getProjects);
+
+router.post("/", validate(createProjectSchema), createProject);
 
 export default router;

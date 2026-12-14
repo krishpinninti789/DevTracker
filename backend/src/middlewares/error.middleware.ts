@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from "express";
 import { AppError } from "../errors/app-error.js";
+import { ZodError } from "zod";
 
 const isDuplicateKeyError = (error: unknown): error is { code: number } => {
   // this is type predicate , this tells ts that if true then error contains code value
@@ -28,6 +29,16 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     return res.status(err.statusCode).json({
       success: false,
       message: err.message,
+    });
+  }
+  if (err instanceof ZodError) {
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: err.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
     });
   }
   if (isDuplicateKeyError(err)) {

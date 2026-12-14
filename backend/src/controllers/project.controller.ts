@@ -6,9 +6,30 @@ export const getProjects = async (
   res: Response,
   next: NextFunction,
 ): Promise<void> => {
-  const projects = await projectService.getProjects();
-  res.status(200).json({
-    success: true,
-    data: projects,
-  });
+  try {
+    const projects = await projectService.getProjects();
+    res.status(200).json({
+      success: true,
+      data: projects,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createProject = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const project = await projectService.createProject(req.body);
+    res.status(201).json({
+      success: true,
+      message: "Project created successfully",
+      data: project,
+    });
+  } catch (error) {
+    next(error);
+  }
 };

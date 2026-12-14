@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-interface IProject {
+export interface IProject {
   title: string;
   description: string;
   status: "planned" | "in-progress" | "completed";
@@ -13,11 +13,15 @@ const projectSchema = new Schema<IProject>(
       type: String,
       required: true,
       trim: true,
+      minLength: 3,
+      maxLength: 100,
     },
     description: {
       type: String,
       required: true,
       trim: true,
+      minLength: 10,
+      maxLength: 1000,
     },
     status: {
       type: String,
