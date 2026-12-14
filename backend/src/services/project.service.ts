@@ -3,11 +3,7 @@ import Project from "../models/project.model.js";
 import type { CreateProjectInput } from "../types/project.types.js";
 
 export const getProjects = async () => {
-  let projects: string[] = ["DevTinder", "Netflix"];
-  // let projects: string[] = [];
-  if (projects.length === 0) {
-    throw new AppError(404, "No projects found");
-  }
+  const projects = await Project.find();
   return projects;
 };
 
