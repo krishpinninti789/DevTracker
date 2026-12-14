@@ -5,3 +5,9 @@ export const createProjectSchema = z.object({
   status: z.enum(["planned", "in-progress", "completed"]).optional(),
   techStack: z.array(z.string()).optional(),
 });
+
+export const updateProjectSchema = createProjectSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided for update",
+  });

@@ -1,5 +1,6 @@
 import type { NextFunction, Response, Request } from "express";
 import * as projectService from "../services/project.service.js";
+import type { UpdateProjectInput } from "../types/project.types.js";
 
 export const getProjects = async (
   req: Request,
@@ -23,7 +24,7 @@ export const getProjectByID = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const project = await projectService.getProjectByID(req.params.id);
+    const project = await projectService.getProjectById(req.params.id);
     res.status(200).json({
       success: true,
       data: project,
@@ -44,6 +45,26 @@ export const createProject = async (
       success: true,
       message: "Project created successfully",
       data: project,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateProject = async (
+  req: Request<{ id: string }, unknown, UpdateProjectInput>,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const updatedProject = await projectService.updateProject(
+      req.params.id,
+      req.body,
+    );
+    res.status(200).json({
+      success: true,
+      message: "Project updated successfully",
+      data: updatedProject,
     });
   } catch (error) {
     next(error);

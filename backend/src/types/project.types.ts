@@ -4,3 +4,5 @@ export interface CreateProjectInput {
   status?: "planned" | "in-progress" | "completed";
   techStack?: string[];
 }
+
+export type UpdateProjectInput = Partial<CreateProjectInput>;
