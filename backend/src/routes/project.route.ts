@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   createProject,
+  deleteProject,
   getProjectByID,
   getProjects,
   updateProject,
@@ -20,5 +21,7 @@ router.post("/", validate(createProjectSchema), createProject);
 router.get("/:id", getProjectByID);
 
 router.patch("/:id", validate(updateProjectSchema), updateProject);
+
+router.delete("/:id", deleteProject);
 
 export default router;

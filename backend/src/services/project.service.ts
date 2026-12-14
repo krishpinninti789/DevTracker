@@ -34,3 +34,13 @@ export const updateProject = async (id: string, data: UpdateProjectInput) => {
 
   return updatedProject;
 };
+
+export const deleteProject = async (id: string) => {
+  const deletedProject = await Project.findByIdAndDelete(id);
+
+  if (!deletedProject) {
+    throw new AppError(404, "Project not found");
+  }
+
+  return deletedProject;
+};

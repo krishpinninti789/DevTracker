@@ -70,3 +70,21 @@ export const updateProject = async (
     next(error);
   }
 };
+
+export const deleteProject = async (
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const deletedProject = await projectService.deleteProject(req.params.id);
+
+    res.status(200).json({
+      success: true,
+      message: "Project deleted successfully",
+      data: deletedProject,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
