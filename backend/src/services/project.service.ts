@@ -5,9 +5,13 @@ import type {
   UpdateProjectInput,
 } from "../types/project.types.js";
 
-export const getProjects = async () => {
-  const projects = await Project.find();
-  return projects;
+export const getProjects = async (page: number, limit: number) => {
+  const skip = (page - 1) * limit;
+  const [projects, totalProjects] = await Promise.all([
+    Project.find().skip(skip).limit(limit),
+    Project.countDocuments(),
+  ]);
+  return { projects, totalProjects };
 };
 
 export const createProject = async (data: CreateProjectInput) => {

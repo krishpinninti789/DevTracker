@@ -1,6 +1,7 @@
 import type { NextFunction, Response, Request } from "express";
 import * as projectService from "../services/project.service.js";
 import type { UpdateProjectInput } from "../types/project.types.js";
+import { AppError } from "../errors/app-error.js";
 
 export const getProjects = async (
   req: Request,
@@ -8,10 +9,35 @@ export const getProjects = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const projects = await projectService.getProjects();
+    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 10);
+    if (
+      !Number.isInteger(page) ||
+      !Number.isInteger(limit) ||
+      page < 1 ||
+      limit < 1 ||
+      limit > 100
+    ) {
+      throw new AppError(400, "Invalid pagination parameters");
+    }
+    const { projects, totalProjects } = await projectService.getProjects(
+      page,
+      limit,
+    );
+    const totalPages = Math.ceil(totalProjects / limit);
+    const hasNextPage = page < totalPages;
+    const hasPreviousPage = page > 1;
     res.status(200).json({
       success: true,
       data: projects,
+      pagination: {
+        currentPage: page,
+        limit,
+        totalProjects,
+        totalPages,
+        hasNextPage,
+        hasPreviousPage,
+      },
     });
   } catch (error) {
     next(error);
