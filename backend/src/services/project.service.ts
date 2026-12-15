@@ -1,4 +1,7 @@
-import type { ProjectStatus } from "../constants/project.constants.js";
+import type {
+  ProjectSortField,
+  ProjectStatus,
+} from "../constants/project.constants.js";
 import { AppError } from "../errors/app-error.js";
 import Project from "../models/project.model.js";
 import type {
@@ -10,10 +13,15 @@ export const getProjects = async (
   page: number,
   limit: number,
   filter: { status?: ProjectStatus },
+  sortBy: ProjectSortField,
+  sortOrder: 1 | -1,
 ) => {
   const skip = (page - 1) * limit;
   const [projects, totalProjects] = await Promise.all([
-    Project.find(filter).skip(skip).limit(limit),
+    Project.find(filter)
+      .sort({ [sortBy]: sortOrder, _id: sortOrder })
+      .skip(skip)
+      .limit(limit),
     Project.countDocuments(filter),
   ]);
   return { projects, totalProjects };

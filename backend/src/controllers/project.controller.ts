@@ -3,7 +3,9 @@ import * as projectService from "../services/project.service.js";
 import type { UpdateProjectInput } from "../types/project.types.js";
 import { AppError } from "../errors/app-error.js";
 import {
+  PROJECT_SORT_FIELDS,
   PROJECT_STATUSES,
+  type ProjectSortField,
   type ProjectStatus,
 } from "../constants/project.constants.js";
 
@@ -36,10 +38,28 @@ export const getProjects = async (
 
     const filter = status ? { status: status as ProjectStatus } : {};
 
+    const sortBy = req.query.sortBy ?? "createdAt";
+    const order = req.query.order ?? "desc";
+
+    if (
+      typeof sortBy !== "string" ||
+      !PROJECT_SORT_FIELDS.includes(sortBy as ProjectSortField)
+    ) {
+      throw new AppError(400, "Invalid sorting field");
+    }
+
+    if (order !== "asc" && order !== "desc") {
+      throw new AppError(400, "Invalid sorting order");
+    }
+
+    const sortOrder = order === "asc" ? 1 : -1;
+
     const { projects, totalProjects } = await projectService.getProjects(
       page,
       limit,
       filter,
+      sortBy as ProjectSortField,
+      sortOrder,
     );
     const totalPages = Math.ceil(totalProjects / limit);
     const hasNextPage = page < totalPages;
