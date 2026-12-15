@@ -2,6 +2,10 @@ import type { NextFunction, Response, Request } from "express";
 import * as projectService from "../services/project.service.js";
 import type { UpdateProjectInput } from "../types/project.types.js";
 import { AppError } from "../errors/app-error.js";
+import {
+  PROJECT_STATUSES,
+  type ProjectStatus,
+} from "../constants/project.constants.js";
 
 export const getProjects = async (
   req: Request,
@@ -11,6 +15,7 @@ export const getProjects = async (
   try {
     const page = Number(req.query.page ?? 1);
     const limit = Number(req.query.limit ?? 10);
+    const status = req.query.status;
     if (
       !Number.isInteger(page) ||
       !Number.isInteger(limit) ||
@@ -20,9 +25,21 @@ export const getProjects = async (
     ) {
       throw new AppError(400, "Invalid pagination parameters");
     }
+
+    if (
+      status !== undefined &&
+      (typeof status !== "string" ||
+        !PROJECT_STATUSES.includes(status as ProjectStatus))
+    ) {
+      throw new AppError(400, "Invalid project status");
+    }
+
+    const filter = status ? { status: status as ProjectStatus } : {};
+
     const { projects, totalProjects } = await projectService.getProjects(
       page,
       limit,
+      filter,
     );
     const totalPages = Math.ceil(totalProjects / limit);
     const hasNextPage = page < totalPages;
