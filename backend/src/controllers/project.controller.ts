@@ -2,12 +2,7 @@ import type { NextFunction, Response, Request } from "express";
 import * as projectService from "../services/project.service.js";
 import type { UpdateProjectInput } from "../types/project.types.js";
 import { AppError } from "../errors/app-error.js";
-import {
-  PROJECT_SORT_FIELDS,
-  PROJECT_STATUSES,
-  type ProjectSortField,
-  type ProjectStatus,
-} from "../constants/project.constants.js";
+import { getProjectsQuerySchema } from "../validations/project.validation.js";
 
 export const getProjects = async (
   req: Request,
@@ -15,53 +10,33 @@ export const getProjects = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const page = Number(req.query.page ?? 1);
-    const limit = Number(req.query.limit ?? 10);
-    const status = req.query.status;
-    const sortBy = req.query.sortBy ?? "createdAt";
-    const order = req.query.order ?? "desc";
+    const queryResult = getProjectsQuerySchema.safeParse(req.query);
 
-    const search = req.query.search;
-    if (
-      !Number.isInteger(page) ||
-      !Number.isInteger(limit) ||
-      page < 1 ||
-      limit < 1 ||
-      limit > 100
-    ) {
-      throw new AppError(400, "Invalid pagination parameters");
+    if (!queryResult.success) {
+      throw new AppError(
+        400,
+        queryResult.error.issues[0]?.message ?? "Invalid query parameters",
+      );
     }
 
-    if (
-      status !== undefined &&
-      (typeof status !== "string" ||
-        !PROJECT_STATUSES.includes(status as ProjectStatus))
-    ) {
-      throw new AppError(400, "Invalid project status");
-    }
-
-    const filter = status ? { status: status as ProjectStatus } : {};
-
-    if (
-      typeof sortBy !== "string" ||
-      !PROJECT_SORT_FIELDS.includes(sortBy as ProjectSortField)
-    ) {
-      throw new AppError(400, "Invalid sorting field");
-    }
-
-    if (order !== "asc" && order !== "desc") {
-      throw new AppError(400, "Invalid sorting order");
-    }
+    const {
+      page,
+      limit,
+      status,
+      sortBy,
+      order,
+      search: searchTerm,
+    } = queryResult.data;
 
     const sortOrder = order === "asc" ? 1 : -1;
 
-    const searchTerm = typeof search === "string" ? search.trim() : undefined;
+    const filter = status ? { status } : {};
 
     const { projects, totalProjects } = await projectService.getProjects(
       page,
       limit,
       filter,
-      sortBy as ProjectSortField,
+      sortBy,
       sortOrder,
       searchTerm,
     );
