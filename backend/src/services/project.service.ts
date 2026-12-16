@@ -8,6 +8,7 @@ import type {
   CreateProjectInput,
   UpdateProjectInput,
 } from "../types/project.types.js";
+import { escapeRegex } from "../utils/regex.util.js";
 
 export const getProjects = async (
   page: number,
@@ -15,14 +16,28 @@ export const getProjects = async (
   filter: { status?: ProjectStatus },
   sortBy: ProjectSortField,
   sortOrder: 1 | -1,
+  search?: string,
 ) => {
+  const escapedSearch = search ? escapeRegex(search) : "";
+  const searchFilter = search
+    ? {
+        $or: [
+          { title: { $regex: escapedSearch, $options: "i" } },
+          { description: { $regex: escapedSearch, $options: "i" } },
+        ],
+      }
+    : {};
+  const finalFilter = {
+    ...filter,
+    ...searchFilter,
+  };
   const skip = (page - 1) * limit;
   const [projects, totalProjects] = await Promise.all([
-    Project.find(filter)
+    Project.find(finalFilter)
       .sort({ [sortBy]: sortOrder, _id: sortOrder })
       .skip(skip)
       .limit(limit),
-    Project.countDocuments(filter),
+    Project.countDocuments(finalFilter),
   ]);
   return { projects, totalProjects };
 };

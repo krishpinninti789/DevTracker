@@ -18,6 +18,10 @@ export const getProjects = async (
     const page = Number(req.query.page ?? 1);
     const limit = Number(req.query.limit ?? 10);
     const status = req.query.status;
+    const sortBy = req.query.sortBy ?? "createdAt";
+    const order = req.query.order ?? "desc";
+
+    const search = req.query.search;
     if (
       !Number.isInteger(page) ||
       !Number.isInteger(limit) ||
@@ -38,9 +42,6 @@ export const getProjects = async (
 
     const filter = status ? { status: status as ProjectStatus } : {};
 
-    const sortBy = req.query.sortBy ?? "createdAt";
-    const order = req.query.order ?? "desc";
-
     if (
       typeof sortBy !== "string" ||
       !PROJECT_SORT_FIELDS.includes(sortBy as ProjectSortField)
@@ -54,12 +55,15 @@ export const getProjects = async (
 
     const sortOrder = order === "asc" ? 1 : -1;
 
+    const searchTerm = typeof search === "string" ? search.trim() : undefined;
+
     const { projects, totalProjects } = await projectService.getProjects(
       page,
       limit,
       filter,
       sortBy as ProjectSortField,
       sortOrder,
+      searchTerm,
     );
     const totalPages = Math.ceil(totalProjects / limit);
     const hasNextPage = page < totalPages;
