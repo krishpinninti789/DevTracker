@@ -24,8 +24,7 @@ const userSchema = new Schema<IUser>(
     password: {
       type: String,
       required: true,
-      minLength: 12,
-      maxLength: 128,
+      select: false,
     },
   },
   {

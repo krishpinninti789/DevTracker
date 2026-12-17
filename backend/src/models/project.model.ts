@@ -5,6 +5,7 @@ export interface IProject {
   description: string;
   status: "planned" | "in-progress" | "completed";
   techStack: string[];
+  userId: mongoose.Types.ObjectId;
 }
 
 const projectSchema = new Schema<IProject>(
@@ -31,6 +32,12 @@ const projectSchema = new Schema<IProject>(
     techStack: {
       type: [String],
       default: [],
+    },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
     },
   },
   {
