@@ -2,6 +2,7 @@ import argon2, { argon2id } from "argon2";
 import { AppError } from "../errors/app-error.js";
 import User, { type IUser } from "../models/user.model.js";
 import type { LoginUserInput, RegisterUserInput } from "../types/user.types.js";
+import { signAccessToken } from "../utils/jwt.util.js";
 
 export const registerUser = async (data: RegisterUserInput) => {
   const { name, email, password } = data;
@@ -54,10 +55,15 @@ export const loginUser = async (data: LoginUserInput) => {
   if (!isPasswordValid) {
     throw new AppError(401, "Invalid email or password");
   }
+
+  const accessToken = signAccessToken(user._id.toString());
   // 4. Return safe user information.
   return {
-    id: user._id.toString(),
-    name: user.name,
-    email: user.email,
+    accessToken,
+    user: {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+    },
   };
 };
