@@ -1,7 +1,7 @@
-import argon2 from "argon2";
+import argon2, { argon2id } from "argon2";
 import { AppError } from "../errors/app-error.js";
-import User from "../models/user.model.js";
-import type { RegisterUserInput } from "../types/user.types.js";
+import User, { type IUser } from "../models/user.model.js";
+import type { LoginUserInput, RegisterUserInput } from "../types/user.types.js";
 
 export const registerUser = async (data: RegisterUserInput) => {
   const { name, email, password } = data;
@@ -41,4 +41,23 @@ export const registerUser = async (data: RegisterUserInput) => {
 
     throw error;
   }
+};
+
+export const loginUser = async (data: LoginUserInput) => {
+  const { email, password } = data;
+  const user = await User.findOne({ email }).select("+password");
+  if (!user) {
+    throw new AppError(401, "Invalid email or password");
+  }
+  const isPasswordValid = await argon2.verify(user.password, password);
+
+  if (!isPasswordValid) {
+    throw new AppError(401, "Invalid email or password");
+  }
+  // 4. Return safe user information.
+  return {
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+  };
 };
