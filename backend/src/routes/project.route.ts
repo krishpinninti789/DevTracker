@@ -11,8 +11,11 @@ import {
   createProjectSchema,
   updateProjectSchema,
 } from "../validations/project.validation.js";
+import { authenticate } from "../middlewares/auth.middleware.js";
 
 const router = Router();
+
+router.use(authenticate);
 
 router.get("/", getProjects);
 
