@@ -1,11 +1,14 @@
 import express from "express";
 import healthRoutes from "./routes/health.routes.js";
 import projectRoutes from "./routes/project.route.js";
+import authRoutes from "./routes/auth.route.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
 
 app.use(express.json());
+
+app.use("/api/auth", authRoutes);
 
 app.use("/api/health", healthRoutes);
 
