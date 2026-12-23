@@ -27,3 +27,26 @@ export const createOrganization = async (
     next(error);
   }
 };
+
+export const getOrganizations = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    if (!req.auth) {
+      throw new AppError(401, "Unauthorized");
+    }
+
+    const organizations = await organizationService.getOrganizations(
+      req.auth.userId,
+    );
+
+    res.status(200).json({
+      success: true,
+      data: organizations,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

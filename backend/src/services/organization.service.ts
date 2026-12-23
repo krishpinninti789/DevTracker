@@ -42,3 +42,14 @@ export const createOrganization = async (name: string, userId: string) => {
     await session.endSession();
   }
 };
+
+export const getOrganizations = async (userId: string) => {
+  const memberships = await OrganizationMember.find({
+    userId,
+  }).populate({
+    path: "organizationId",
+    select: "name slug createdBy createdAt updatedAt",
+  });
+
+  return memberships;
+};
