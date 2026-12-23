@@ -1,0 +1,29 @@
+import type { Request, NextFunction, Response } from "express";
+import * as organizationService from "../services/organization.service.js";
+import { AppError } from "../errors/app-error.js";
+
+export const createOrganization = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    if (!req.auth) {
+      throw new AppError(401, "Unauthorized");
+    }
+    const { name } = req.body;
+    const userId = req.auth.userId;
+    const organization = await organizationService.createOrganization(
+      name,
+      userId,
+    );
+
+    res.status(201).json({
+      success: true,
+      message: "Organization created successfully",
+      data: organization,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
