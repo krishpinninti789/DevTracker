@@ -1,0 +1,44 @@
+import mongoose from "mongoose";
+import { generateOrgSlug } from "../utils/organization.util.js";
+import Organization from "../models/organization.model.js";
+import OrganizationMember from "../models/organization-member.model.js";
+import { AppError } from "../errors/app-error.js";
+
+export const createOrganization = async (name: string, userId: string) => {
+  const session = await mongoose.startSession();
+  try {
+    let organization;
+    await session.withTransaction(async () => {
+      const slug = generateOrgSlug(name);
+      const [createdOrganization] = await Organization.create(
+        [
+          {
+            name,
+            slug,
+            createdBy: userId,
+          },
+        ],
+        {
+          session,
+        },
+      );
+      if (!createdOrganization) {
+        throw new AppError(500, "Failed to create organization");
+      }
+      await OrganizationMember.create(
+        [
+          {
+            organizationId: createdOrganization._id,
+            userId,
+            role: "OWNER",
+          },
+        ],
+        { session },
+      );
+      organization = createOrganization;
+    });
+    return organization;
+  } finally {
+    await session.endSession();
+  }
+};
