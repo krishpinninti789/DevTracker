@@ -35,7 +35,7 @@ export const createOrganization = async (name: string, userId: string) => {
         ],
         { session },
       );
-      organization = createOrganization;
+      organization = createdOrganization;
     });
     return organization;
   } finally {
