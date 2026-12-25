@@ -50,3 +50,26 @@ export const getOrganizations = async (
     next(error);
   }
 };
+
+export const getOrganizationBySlug = async (
+  req: Request<{ slug: string }>,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { slug } = req.params;
+    const { userId } = req.auth!;
+
+    const organization = await organizationService.getOrganizationBySlug(
+      userId,
+      slug,
+    );
+
+    res.status(200).json({
+      success: true,
+      data: organization,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

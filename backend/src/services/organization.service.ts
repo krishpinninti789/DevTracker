@@ -53,3 +53,27 @@ export const getOrganizations = async (userId: string) => {
 
   return memberships;
 };
+
+export const getOrganizationBySlug = async (
+  userId: string,
+  organizationSlug: string,
+) => {
+  const organization = await Organization.findOne({
+    slug: organizationSlug,
+  }).select("name slug createdBy createdAt updatedAt");
+
+  if (!organization) {
+    throw new AppError(404, "Organization not found");
+  }
+
+  const membership = await OrganizationMember.findOne({
+    userId,
+    organizationId: organization._id,
+  });
+
+  if (!membership) {
+    throw new AppError(403, "Access denied");
+  }
+
+  return organization;
+};

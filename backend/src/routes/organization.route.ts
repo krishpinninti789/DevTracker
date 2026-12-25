@@ -4,6 +4,7 @@ import { createOrganizationSchema } from "../validations/organization.validation
 import { validate } from "../middlewares/validation.middleware.js";
 import {
   createOrganization,
+  getOrganizationBySlug,
   getOrganizations,
 } from "../controllers/organization.controller.js";
 
@@ -14,5 +15,7 @@ router.use(authenticate);
 router.post("/", validate(createOrganizationSchema), createOrganization);
 
 router.get("/", getOrganizations);
+
+router.get("/:slug", getOrganizationBySlug);
 
 export default router;
