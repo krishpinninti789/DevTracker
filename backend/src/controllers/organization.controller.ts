@@ -1,6 +1,7 @@
 import type { Request, NextFunction, Response } from "express";
 import * as organizationService from "../services/organization.service.js";
 import { AppError } from "../errors/app-error.js";
+import type { UpdateOrganizationInput } from "../types/organization.types.js";
 
 export const createOrganization = async (
   req: Request,
@@ -68,6 +69,30 @@ export const getOrganizationBySlug = async (
     res.status(200).json({
       success: true,
       data: organization,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateOrganization = async (
+  req: Request<{ slug: string }, {}, UpdateOrganizationInput>,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { slug } = req.params;
+    const { userId } = req.auth!;
+    const input = req.body;
+    const updatedOrganization = await organizationService.updateOrganization(
+      userId,
+      slug,
+      input,
+    );
+
+    res.status(200).json({
+      success: true,
+      data: updatedOrganization,
     });
   } catch (error) {
     next(error);

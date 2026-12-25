@@ -114,22 +114,24 @@ export const updateOrganization = async (
   } = {};
 
   if (input.name !== undefined) {
+    // No changes required
+    if (input.name === organization.name) {
+      return organization;
+    }
+
     const newSlug = generateOrgSlug(input.name);
 
     if (!newSlug) {
       throw new AppError(400, "Organization name cannot generate a valid slug");
     }
 
-    // 4. Check slug uniqueness only if it changes
-    if (newSlug !== organization.slug) {
-      const existingOrganization = await Organization.findOne({
-        slug: newSlug,
-        _id: { $ne: organization._id },
-      });
+    const existingOrganization = await Organization.findOne({
+      slug: newSlug,
+      _id: { $ne: organization._id },
+    });
 
-      if (existingOrganization) {
-        throw new AppError(409, "Organization slug already exists");
-      }
+    if (existingOrganization) {
+      throw new AppError(409, "Organization slug already exists");
     }
 
     updateFields.name = input.name;
