@@ -5,7 +5,7 @@ export interface CreateProjectInput {
   description: string;
   status?: "planned" | "in-progress" | "completed";
   techStack?: string[];
-  organizationId: Types.ObjectId;
+  organizationId: string;
 }
 
 export type UpdateProjectInput = Partial<

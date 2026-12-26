@@ -26,13 +26,16 @@ export const getProjects = async (
       sortBy,
       order,
       search: searchTerm,
+      organizationId,
     } = queryResult.data;
 
     const sortOrder = order === "asc" ? 1 : -1;
 
     const filter = status ? { status } : {};
-
+    const { userId } = req.auth!;
     const { projects, totalProjects } = await projectService.getProjects(
+      organizationId,
+      userId,
       page,
       limit,
       filter,
@@ -66,7 +69,8 @@ export const getProjectByID = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const project = await projectService.getProjectById(req.params.id);
+    const { userId } = req.auth!;
+    const project = await projectService.getProjectById(req.params.id, userId);
     res.status(200).json({
       success: true,
       data: project,
@@ -82,7 +86,8 @@ export const createProject = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const project = await projectService.createProject(req.body);
+    const { userId } = req.auth!;
+    const project = await projectService.createProject(req.body, userId);
     res.status(201).json({
       success: true,
       message: "Project created successfully",
@@ -99,9 +104,11 @@ export const updateProject = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
+    const { userId } = req.auth!;
     const updatedProject = await projectService.updateProject(
       req.params.id,
       req.body,
+      userId,
     );
     res.status(200).json({
       success: true,
@@ -119,7 +126,11 @@ export const deleteProject = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const deletedProject = await projectService.deleteProject(req.params.id);
+    const { userId } = req.auth!;
+    const deletedProject = await projectService.deleteProject(
+      req.params.id,
+      userId,
+    );
 
     res.status(200).json({
       success: true,

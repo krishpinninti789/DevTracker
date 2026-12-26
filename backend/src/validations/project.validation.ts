@@ -8,9 +8,11 @@ export const createProjectSchema = z.object({
   description: z.string().trim().min(10).max(1000),
   status: z.enum(["planned", "in-progress", "completed"]).optional(),
   techStack: z.array(z.string()).optional(),
+  organizationId: z.string().regex(/^[a-f\d]{24}$/i, "Invalid organization ID"),
 });
 
 export const updateProjectSchema = createProjectSchema
+  .omit({ organizationId: true })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided for update",
@@ -51,4 +53,6 @@ export const getProjectsQuerySchema = z.object({
     const trimmed = value.trim();
     return trimmed === "" ? undefined : trimmed;
   }, z.string().max(100, "Search cannot exceed 100 characters").optional()),
+
+  organizationId: z.string().regex(/^[a-f\d]{24}$/i, "Invalid organization ID"),
 });
