@@ -11,6 +11,8 @@ import type {
   UpdateProjectInput,
 } from "../types/project.types.js";
 import { escapeRegex } from "../utils/regex.util.js";
+import mongoose from "mongoose";
+import Counter from "../models/counter.model.js";
 
 // Private helper
 const verifyOrganizationMembership = async (
@@ -76,12 +78,41 @@ export const createProject = async (
   data: CreateProjectInput,
   userId: string,
 ) => {
-  await verifyOrganizationMembership(data.organizationId, userId);
+  const session = await mongoose.startSession();
 
-  return await Project.create({
-    ...data,
-    userId,
-  });
+  try {
+    const project = await session.withTransaction(async () => {
+      // 1. Verify organization membership
+      await verifyOrganizationMembership(data.organizationId, userId);
+
+      // 2. Create project
+      const [createdProject] = await Project.create(
+        [
+          {
+            ...data,
+            userId,
+          },
+        ],
+        { session },
+      );
+      // 3. Initialize its issue counter
+      await Counter.create(
+        [
+          {
+            projectId: createdProject!._id,
+            lastIssueNumber: 0,
+          },
+        ],
+        { session },
+      );
+
+      return createdProject;
+    });
+
+    return project;
+  } finally {
+    await session.endSession();
+  }
 };
 
 export const getProjectById = async (id: string, userId: string) => {
