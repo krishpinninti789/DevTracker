@@ -7,6 +7,7 @@ export interface IProject {
   techStack: string[];
   organizationId: mongoose.Types.ObjectId;
   userId: mongoose.Types.ObjectId;
+  projectKey: string;
 }
 
 const projectSchema = new Schema<IProject>(
@@ -45,6 +46,15 @@ const projectSchema = new Schema<IProject>(
       ref: "User",
       required: true,
       index: true,
+    },
+    projectKey: {
+      type: String,
+      required: true,
+      uppercase: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 10,
+      unique: true,
     },
   },
   {

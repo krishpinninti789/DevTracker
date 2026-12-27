@@ -6,8 +6,12 @@ export const ISSUE_STATUSES = [
   "BACKLOG",
   "TODO",
   "IN_PROGRESS",
+  "BLOCKED",
   "IN_REVIEW",
+  "TESTING",
   "DONE",
+  "RELEASED",
+  "CLOSED",
 ] as const;
 
 export type IssueStatus = (typeof ISSUE_STATUSES)[number];
