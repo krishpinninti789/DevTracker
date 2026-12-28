@@ -34,6 +34,7 @@ const issueSchema = new Schema<IIssue>(
     issueNumber: {
       type: Number,
       required: true,
+      min: 1,
     },
     issueKey: {
       type: String,

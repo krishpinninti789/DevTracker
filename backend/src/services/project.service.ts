@@ -13,23 +13,7 @@ import type {
 import { escapeRegex } from "../utils/regex.util.js";
 import mongoose from "mongoose";
 import Counter from "../models/counter.model.js";
-
-// Private helper
-const verifyOrganizationMembership = async (
-  organizationId: string | Types.ObjectId,
-  userId: string,
-) => {
-  const membership = await OrganizationMember.findOne({
-    organizationId,
-    userId,
-  });
-
-  if (!membership) {
-    throw new AppError(403, "You are not a member of this organization");
-  }
-
-  return membership;
-};
+import { verifyOrganizationMembership } from "./authorization.service.js";
 
 export const getProjects = async (
   organizationId: string,
