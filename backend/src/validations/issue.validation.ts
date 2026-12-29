@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { ISSUE_TYPES, ISSUE_PRIORITIES } from "../constants/issue.constants.js";
+import {
+  ISSUE_TYPES,
+  ISSUE_PRIORITIES,
+  ISSUE_STATUSES,
+} from "../constants/issue.constants.js";
+import { queryInteger } from "../utils/validation.util.js";
 
 export const createIssueSchema = z.object({
   type: z.enum(ISSUE_TYPES),
@@ -16,4 +21,27 @@ export const createIssueSchema = z.object({
     .optional(),
 
   storyPoints: z.number().min(0).optional(),
+});
+
+export const getIssuesQuerySchema = z.object({
+  page: queryInteger(1),
+
+  limit: queryInteger(10, 100),
+
+  type: z.enum(ISSUE_TYPES).optional(),
+
+  status: z.enum(ISSUE_STATUSES).optional(),
+
+  assigneeId: z
+    .string()
+    .regex(/^[a-f\d]{24}$/i, "Invalid assignee ID")
+    .optional(),
+
+  search: z.string().trim().max(100).optional(),
+
+  sortBy: z
+    .enum(["createdAt", "updatedAt", "issueNumber"])
+    .default("createdAt"),
+
+  order: z.enum(["asc", "desc"]).default("desc"),
 });

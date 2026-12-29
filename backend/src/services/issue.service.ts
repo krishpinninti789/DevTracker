@@ -1,10 +1,12 @@
 import mongoose from "mongoose";
-import type { CreateIssueInput } from "../types/issue.types.js";
+import type { CreateIssueInput, GetIssuesQuery } from "../types/issue.types.js";
 import { verifyProjectAccess } from "./authorization.service.js";
 import { getNextIssueNumber } from "./issue-number.service.js";
 import Issue from "../models/issue.model.js";
 import { AppError } from "../errors/app-error.js";
 import { validateParentIssue } from "./issue-validation.service.js";
+import type { IssueType, IssueStatus } from "../constants/issue.constants.js";
+import { escapeRegex } from "../utils/regex.util.js";
 
 export const createIssue = async (
   data: CreateIssueInput,
@@ -63,4 +65,51 @@ export const createIssue = async (
   } finally {
     await session.endSession();
   }
+};
+
+export const getIssues = async (
+  projectId: string,
+  userId: string,
+  page: number,
+  limit: number,
+  filter: {
+    type?: IssueType;
+    status?: IssueStatus;
+    assigneeId?: string;
+  },
+  sortBy: GetIssuesQuery["sortBy"],
+  sortOrder: 1 | -1,
+  search?: string,
+) => {
+  const project = await verifyProjectAccess(projectId, userId);
+
+  const escapedSearch = search ? escapeRegex(search) : "";
+
+  const searchFilter = search
+    ? {
+        $or: [
+          { issueKey: { $regex: escapedSearch, $options: "i" } },
+          { title: { $regex: escapedSearch, $options: "i" } },
+        ],
+      }
+    : {};
+
+  const finalFilter = {
+    projectId: project._id,
+    ...filter,
+    ...searchFilter,
+  };
+
+  const skip = (page - 1) * limit;
+
+  const [issues, totalIssues] = await Promise.all([
+    Issue.find(finalFilter)
+      .sort({ [sortBy]: sortOrder, _id: sortOrder })
+      .skip(skip)
+      .limit(limit),
+
+    Issue.countDocuments(finalFilter),
+  ]);
+
+  return { issues, totalIssues };
 };

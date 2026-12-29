@@ -1,6 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
 import * as issueService from "../services/issue.service.js";
 import { AppError } from "../errors/app-error.js";
+import { getIssuesQuerySchema } from "../validations/issue.validation.js";
+import type { IssueType, IssueStatus } from "../constants/issue.constants.js";
+
 export const createIssue = async (
   req: Request,
   res: Response,
@@ -22,6 +25,76 @@ export const createIssue = async (
     res.status(201).json({
       success: true,
       data: issue,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getIssues = async (
+  req: Request<{ projectId: string }>,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const queryResult = getIssuesQuerySchema.safeParse(req.query);
+
+    if (!queryResult.success) {
+      throw new AppError(
+        400,
+        queryResult.error.issues[0]?.message ?? "Invalid query parameters",
+      );
+    }
+
+    const {
+      page,
+      limit,
+      type,
+      status,
+      assigneeId,
+      sortBy,
+      order,
+      search: searchTerm,
+    } = queryResult.data;
+
+    const sortOrder = order === "asc" ? 1 : -1;
+
+    const filter: {
+      type?: IssueType;
+      status?: IssueStatus;
+      assigneeId?: string;
+    } = {};
+
+    if (type) filter.type = type;
+    if (status) filter.status = status;
+    if (assigneeId) filter.assigneeId = assigneeId;
+
+    const { userId } = req.auth!;
+
+    const { issues, totalIssues } = await issueService.getIssues(
+      req.params.projectId,
+      userId,
+      page,
+      limit,
+      filter,
+      sortBy,
+      sortOrder,
+      searchTerm,
+    );
+
+    const totalPages = Math.ceil(totalIssues / limit);
+
+    res.status(200).json({
+      success: true,
+      data: issues,
+      pagination: {
+        currentPage: page,
+        limit,
+        totalIssues,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
     });
   } catch (error) {
     next(error);
