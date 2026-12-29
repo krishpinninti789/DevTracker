@@ -3,6 +3,7 @@ import {
   PROJECT_SORT_FIELDS,
   PROJECT_STATUSES,
 } from "../constants/project.constants.js";
+import { queryInteger } from "../utils/validation.util.js";
 export const createProjectSchema = z.object({
   title: z.string().trim().min(3).max(100),
   description: z.string().trim().min(10).max(1000),
@@ -24,24 +25,6 @@ export const updateProjectSchema = createProjectSchema
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided for update",
   });
-
-const queryInteger = (defaultValue: number, maxValue?: number) =>
-  z.preprocess(
-    (value) => {
-      if (value === undefined) return defaultValue;
-
-      if (typeof value === "string" && value.trim() !== "") {
-        return Number(value);
-      }
-
-      return value;
-    },
-    z
-      .number()
-      .int()
-      .min(1)
-      .max(maxValue ?? Number.MAX_SAFE_INTEGER),
-  );
 
 export const getProjectsQuerySchema = z.object({
   page: queryInteger(1),
