@@ -9,6 +9,13 @@ export const createProjectSchema = z.object({
   status: z.enum(["planned", "in-progress", "completed"]).optional(),
   techStack: z.array(z.string()).optional(),
   organizationId: z.string().regex(/^[a-f\d]{24}$/i, "Invalid organization ID"),
+  projectKey: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(2)
+    .max(10)
+    .regex(/^[A-Z0-9]+$/, "Project key must contain only letters and numbers"),
 });
 
 export const updateProjectSchema = createProjectSchema
