@@ -10,4 +10,6 @@ router.post("/", createIssue);
 
 router.get("/", getIssues);
 
+router.get("/:issueId", getIssueById);
+
 export default router;

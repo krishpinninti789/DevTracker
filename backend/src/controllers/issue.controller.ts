@@ -100,3 +100,26 @@ export const getIssues = async (
     next(error);
   }
 };
+
+export const getIssueById = async (
+  req: Request<{ projectId: string; issueId: string }>,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { projectId, issueId } = req.params;
+
+    const issue = await issueService.getIssueById(
+      projectId,
+      issueId,
+      req.auth!.userId,
+    );
+
+    res.status(200).json({
+      success: true,
+      data: issue,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
