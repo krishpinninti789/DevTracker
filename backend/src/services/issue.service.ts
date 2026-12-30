@@ -113,3 +113,30 @@ export const getIssues = async (
 
   return { issues, totalIssues };
 };
+
+export const getIssueById = async (
+  projectId: string,
+  issueId: string,
+  userId: string,
+) => {
+  // 1. Verify user has access to the project
+  const project = await verifyProjectAccess(projectId, userId);
+
+  // 2. Validate issue ID
+  if (!/^[a-f\d]{24}$/i.test(issueId)) {
+    throw new AppError(400, "Invalid issue ID");
+  }
+
+  // 3. Find issue within the project
+  const issue = await Issue.findOne({
+    _id: issueId,
+    projectId: project._id,
+  });
+
+  // 4. Handle issue not found
+  if (!issue) {
+    throw new AppError(404, "Issue not found");
+  }
+
+  return issue;
+};

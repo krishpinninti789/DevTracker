@@ -1,6 +1,10 @@
 import { Router } from "express";
 import { authenticate } from "../middlewares/auth.middleware.js";
-import { createIssue, getIssues } from "../controllers/issue.controller.js";
+import {
+  createIssue,
+  getIssueById,
+  getIssues,
+} from "../controllers/issue.controller.js";
 
 const router = Router({ mergeParams: true });
 
