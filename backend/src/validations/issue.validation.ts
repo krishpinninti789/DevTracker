@@ -45,3 +45,28 @@ export const getIssuesQuerySchema = z.object({
 
   order: z.enum(["asc", "desc"]).default("desc"),
 });
+
+export const updateIssueSchema = createIssueSchema
+  .partial()
+  .extend({
+    status: z.enum(ISSUE_STATUSES).optional(),
+
+    parentIssueId: z
+      .string()
+      .regex(/^[a-f\d]{24}$/i, "Invalid parent issue ID")
+      .nullable()
+      .optional(),
+
+    assigneeId: z
+      .string()
+      .regex(/^[a-f\d]{24}$/i, "Invalid assignee ID")
+      .nullable()
+      .optional(),
+
+    storyPoints: z.number().min(0).nullable().optional(),
+
+    dueDate: z.coerce.date().nullable().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided",
+  });
