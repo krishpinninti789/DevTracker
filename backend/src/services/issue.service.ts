@@ -1,10 +1,17 @@
 import mongoose from "mongoose";
-import type { CreateIssueInput, GetIssuesQuery } from "../types/issue.types.js";
+import type {
+  CreateIssueInput,
+  GetIssuesQuery,
+  UpdateIssueInput,
+} from "../types/issue.types.js";
 import { verifyProjectAccess } from "./authorization.service.js";
 import { getNextIssueNumber } from "./issue-number.service.js";
 import Issue from "../models/issue.model.js";
 import { AppError } from "../errors/app-error.js";
-import { validateParentIssue } from "./issue-validation.service.js";
+import {
+  validateParentIssue,
+  validateIssueHierarchyUpdate,
+} from "./issue-validation.service.js";
 import type { IssueType, IssueStatus } from "../constants/issue.constants.js";
 import { escapeRegex } from "../utils/regex.util.js";
 
@@ -139,4 +146,60 @@ export const getIssueById = async (
   }
 
   return issue;
+};
+
+export const updateIssue = async (
+  projectId: string,
+  issueId: string,
+  userId: string,
+  data: UpdateIssueInput,
+) => {
+  // 1. Verify user has access to the project
+  const project = await verifyProjectAccess(projectId, userId);
+
+  // 2. Validate issue ID
+  if (!/^[a-f\d]{24}$/i.test(issueId)) {
+    throw new AppError(400, "Invalid issue ID");
+  }
+
+  const hierarchyUpdates: {
+    type?: IssueType;
+    parentIssueId?: string | null;
+  } = {};
+
+  if (data.type !== undefined) {
+    hierarchyUpdates.type = data.type;
+  }
+
+  if (data.parentIssueId !== undefined) {
+    hierarchyUpdates.parentIssueId = data.parentIssueId;
+  }
+
+  if (Object.keys(hierarchyUpdates).length > 0) {
+    await validateIssueHierarchyUpdate(issueId, project._id, hierarchyUpdates);
+  }
+
+  // 4. Prepare update data
+  const updateData = { ...data };
+
+  // 5. Update issue and return the updated document
+  const updatedIssue = await Issue.findOneAndUpdate(
+    {
+      _id: issueId,
+      projectId: project._id,
+    },
+    {
+      $set: updateData,
+    },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
+  );
+
+  if (!updatedIssue) {
+    throw new AppError(404, "Issue not found");
+  }
+
+  return updatedIssue;
 };
