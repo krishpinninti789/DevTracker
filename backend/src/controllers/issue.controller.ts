@@ -1,7 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
 import * as issueService from "../services/issue.service.js";
 import { AppError } from "../errors/app-error.js";
-import { getIssuesQuerySchema } from "../validations/issue.validation.js";
+import {
+  getIssuesQuerySchema,
+  updateIssueSchema,
+} from "../validations/issue.validation.js";
 import type { IssueType, IssueStatus } from "../constants/issue.constants.js";
 
 export const createIssue = async (
@@ -118,6 +121,39 @@ export const getIssueById = async (
     res.status(200).json({
       success: true,
       data: issue,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateIssue = async (
+  req: Request<{ projectId: string; issueId: string }>,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { projectId, issueId } = req.params;
+
+    const bodyResult = updateIssueSchema.safeParse(req.body);
+
+    if (!bodyResult.success) {
+      throw new AppError(
+        400,
+        bodyResult.error.issues[0]?.message ?? "Invalid issue data",
+      );
+    }
+
+    const updatedIssue = await issueService.updateIssue(
+      projectId,
+      issueId,
+      req.auth!.userId,
+      bodyResult.data,
+    );
+
+    res.status(200).json({
+      success: true,
+      data: updatedIssue,
     });
   } catch (error) {
     next(error);
