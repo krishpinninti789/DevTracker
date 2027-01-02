@@ -159,3 +159,27 @@ export const updateIssue = async (
     next(error);
   }
 };
+
+export const deleteIssue = async (
+  req: Request<{ projectId: string; issueId: string }>,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { projectId, issueId } = req.params;
+
+    const result = await issueService.deleteIssue(
+      projectId,
+      issueId,
+      req.auth!.userId,
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Issue deleted successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

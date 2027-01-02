@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import {
   createIssue,
+  deleteIssue,
   getIssueById,
   getIssues,
   updateIssue,
@@ -18,5 +19,7 @@ router.get("/", getIssues);
 router.get("/:issueId", getIssueById);
 
 router.patch("/:issueId", updateIssue);
+
+router.delete("/:issueId", deleteIssue);
 
 export default router;
