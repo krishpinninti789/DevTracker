@@ -203,3 +203,74 @@ export const updateIssue = async (
 
   return updatedIssue;
 };
+
+export const deleteIssue = async (
+  projectId: string,
+  issueId: string,
+  userId: string,
+) => {
+  // 1. Verify user has access to the project
+  const project = await verifyProjectAccess(projectId, userId);
+
+  // 2. Validate issue ID
+  if (!/^[a-f\d]{24}$/i.test(issueId)) {
+    throw new AppError(400, "Invalid issue ID");
+  }
+
+  const session = await mongoose.startSession();
+
+  let deletedIssueCount = 0;
+  let deletedIssueKey = "";
+
+  try {
+    await session.withTransaction(async () => {
+      // 3. Find the issue to be deleted
+      const issue = await Issue.findOne({
+        _id: issueId,
+        projectId: project._id,
+      }).session(session);
+
+      if (!issue) {
+        throw new AppError(404, "Issue not found");
+      }
+
+      deletedIssueKey = issue.issueKey;
+
+      // 4. Collect all descendant issue IDs
+      const issueIdsToDelete: string[] = [issue._id.toString()];
+
+      let currentLevelIds: string[] = [issue._id.toString()];
+
+      while (currentLevelIds.length > 0) {
+        const children = await Issue.find({
+          projectId: project._id,
+          parentIssueId: { $in: currentLevelIds },
+        })
+          .select("_id")
+          .session(session)
+          .lean();
+
+        const childIds = children.map((child) => child._id.toString());
+
+        issueIdsToDelete.push(...childIds);
+
+        currentLevelIds = childIds;
+      }
+
+      // 5. Delete the issue and all its descendants
+      const result = await Issue.deleteMany({
+        _id: { $in: issueIdsToDelete },
+        projectId: project._id,
+      }).session(session);
+
+      deletedIssueCount = result.deletedCount;
+    });
+  } finally {
+    await session.endSession();
+  }
+
+  return {
+    deletedIssueKey,
+    deletedIssueCount,
+  };
+};
