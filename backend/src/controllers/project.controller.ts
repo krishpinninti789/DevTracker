@@ -48,6 +48,7 @@ export const getProjects = async (
     const hasPreviousPage = page > 1;
     res.status(200).json({
       success: true,
+      message: "Projects fetched successfully",
       data: projects,
       pagination: {
         currentPage: page,
@@ -73,6 +74,7 @@ export const getProjectByID = async (
     const project = await projectService.getProjectById(req.params.id, userId);
     res.status(200).json({
       success: true,
+      message: "Project fetched successfully",
       data: project,
     });
   } catch (error) {

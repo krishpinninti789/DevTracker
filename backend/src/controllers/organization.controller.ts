@@ -45,6 +45,7 @@ export const getOrganizations = async (
 
     res.status(200).json({
       success: true,
+      message: "Organizations fetched successfully",
       data: organizations,
     });
   } catch (error) {
@@ -68,6 +69,7 @@ export const getOrganizationBySlug = async (
 
     res.status(200).json({
       success: true,
+      message: "Organization retrieved successfully",
       data: organization,
     });
   } catch (error) {
@@ -92,6 +94,7 @@ export const updateOrganization = async (
 
     res.status(200).json({
       success: true,
+      message: "Organization updated successfully",
       data: updatedOrganization,
     });
   } catch (error) {

@@ -27,6 +27,7 @@ export const createIssue = async (
 
     res.status(201).json({
       success: true,
+      message: "Issue created successfully",
       data: issue,
     });
   } catch (error) {
@@ -89,6 +90,7 @@ export const getIssues = async (
 
     res.status(200).json({
       success: true,
+      message: "Issues fetched successfully",
       data: issues,
       pagination: {
         currentPage: page,
@@ -120,6 +122,7 @@ export const getIssueById = async (
 
     res.status(200).json({
       success: true,
+      message: "Issue fetched successfully",
       data: issue,
     });
   } catch (error) {
@@ -153,6 +156,7 @@ export const updateIssue = async (
 
     res.status(200).json({
       success: true,
+      message: "Issue updated successfully",
       data: updatedIssue,
     });
   } catch (error) {
